@@ -61,6 +61,7 @@ void            ireclaim(int);
 void*           kalloc(void);
 void            kfree(void *);
 uint64          freemem(void);
+void            krefinc(uint64);
 void            kinit(void);
 
 // log.c
@@ -172,6 +173,7 @@ int             copyin(pagetable_t, uint64, char *, uint64, uint64);
 int             copyinstr(pagetable_t, uint64, char *, uint64, uint64);
 int             ismapped(pagetable_t, uint64);
 uint64          vmfault(pagetable_t, uint64, uint64, int);
+int             cowfault(pagetable_t, uint64);
 
 // plic.c
 void            plicinit(void);

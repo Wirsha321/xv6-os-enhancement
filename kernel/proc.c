@@ -457,6 +457,8 @@ scheduler(void)
   struct proc *p;
   struct proc *chosen;
   struct cpu *c = mycpu();
+  static int last_index = -1;
+  int i, idx;
 
   c->proc = 0;
   for (;;) {
@@ -494,7 +496,13 @@ scheduler(void)
     } else {
       // Priority scheduling: lower number means higher priority.
       int bestpriority = 0x7fffffff;
-      for (p = proc; p < &proc[NPROC]; p++) {
+
+      // Scan from the process after the last selected one.
+      // Equal-priority processes get round-robin turns.
+      for (i = 1; i <= NPROC; i++) {
+        idx = (last_index + i) % NPROC;
+        p = &proc[idx];
+
         acquire(&p->lock);
         if (p->state == RUNNABLE && p->priority < bestpriority) {
           bestpriority = p->priority;
@@ -509,6 +517,8 @@ scheduler(void)
         if (chosen->state != RUNNABLE) {
           release(&chosen->lock);
           chosen = 0;
+        } else {
+          last_index = chosen - proc;
         }
       }
     }

@@ -134,6 +134,8 @@ UPROGS=\
 	$U/_cat\
 	$U/_echo\
 	$U/_forktest\
+	$U/_cowtest\
+	$U/_cowmulti\
 	$U/_grep\
 	$U/_init\
 	$U/_kill\
