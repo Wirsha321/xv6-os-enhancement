@@ -136,6 +136,7 @@ UPROGS=\
 	$U/_forktest\
 	$U/_cowtest\
 	$U/_cowmulti\
+        $U/_affinitytest\
 	$U/_grep\
 	$U/_init\
 	$U/_kill\

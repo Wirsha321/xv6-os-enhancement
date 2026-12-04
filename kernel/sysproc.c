@@ -299,3 +299,35 @@ sys_getsyscallcount(void)
   struct proc *p = myproc();
   return p->syscall_count;
 }
+
+
+// Set the CPUs on which the current process may run.
+uint64
+sys_setaffinity(void)
+{
+  int mask;
+  argint(0, &mask);
+
+  int validmask = (1 << NCPU) - 1;
+  if (mask <= 0 || (mask & ~validmask))
+    return -1;
+
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  p->cpumask = mask;
+  release(&p->lock);
+  return 0;
+}
+
+// Return the current process CPU affinity mask.
+uint64
+sys_getaffinity(void)
+{
+  struct proc *p = myproc();
+  int mask;
+
+  acquire(&p->lock);
+  mask = p->cpumask;
+  release(&p->lock);
+  return mask;
+}

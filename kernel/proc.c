@@ -138,6 +138,7 @@ found:
   p->state = USED;
   p->priority = 50;
   p->tickets = 10;
+  p->cpumask = (1 << NCPU) - 1;
   p->cputicks = 0;
   p->sleeps = 0;
   p->wakeups = 0;
@@ -300,6 +301,7 @@ kfork(void)
   np->sz = p->sz;
   np->priority = p->priority;
   np->tickets = p->tickets;
+  np->cpumask = p->cpumask;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -473,7 +475,7 @@ scheduler(void)
       uint64 total = 0;
       for (p = proc; p < &proc[NPROC]; p++) {
         acquire(&p->lock);
-        if (p->state == RUNNABLE && p->tickets > 0)
+        if (p->state == RUNNABLE && p->tickets > 0 && (p->cpumask & (1 << cpuid())))
           total += p->tickets;
         release(&p->lock);
       }
@@ -483,7 +485,7 @@ scheduler(void)
         uint64 winner = random_next() % total;
         for (p = proc; p < &proc[NPROC]; p++) {
           acquire(&p->lock);
-          if (p->state == RUNNABLE && p->tickets > 0) {
+          if (p->state == RUNNABLE && p->tickets > 0 && (p->cpumask & (1 << cpuid()))) {
             if (winner < (uint64)p->tickets) {
               chosen = p;
               break;
@@ -504,7 +506,7 @@ scheduler(void)
         p = &proc[idx];
 
         acquire(&p->lock);
-        if (p->state == RUNNABLE && p->priority < bestpriority) {
+        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) && p->priority < bestpriority) {
           bestpriority = p->priority;
           chosen = p;
         }

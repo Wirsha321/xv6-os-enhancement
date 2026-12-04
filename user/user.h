@@ -81,6 +81,8 @@ int setpriority(int);
 int setschedpolicy(int);
 int getsyscallcount(void);
 int settickets(int);
+int setaffinity(int);
+int getaffinity(void);
 
 int getsleepstats(struct sleepstats *);
 int getmeminfo(struct meminfo *);

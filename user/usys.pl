@@ -54,3 +54,5 @@ entry("getmeminfo");
 entry("sync");
 
 entry("getproctree");
+entry("setaffinity");
+entry("getaffinity");
