@@ -8,12 +8,51 @@
 #include "proc.h"
 #include "defs.h"
 
+static struct spinlock * volatile waiting_on[NCPU];
+
+static int
+deadlock_cycle(int id, struct spinlock *lk)
+{
+  int owner = __atomic_load_n(&lk->owner, __ATOMIC_ACQUIRE);
+
+  for (int i = 0; i < NCPU && owner >= 0 && owner < NCPU; i++) {
+    if (owner == id)
+      return 1;
+
+    struct spinlock *next =
+      __atomic_load_n(&waiting_on[owner], __ATOMIC_ACQUIRE);
+    if (next == 0)
+      return 0;
+
+    owner = __atomic_load_n(&next->owner, __ATOMIC_ACQUIRE);
+  }
+  return 0;
+}
+
+int
+deadlock_selftest(void)
+{
+  struct spinlock a, b;
+  a.owner = 1;
+  b.owner = 0;
+
+  waiting_on[0] = &a;
+  waiting_on[1] = &b;
+
+  int result = deadlock_cycle(0, &a);
+
+  waiting_on[0] = 0;
+  waiting_on[1] = 0;
+  return result;
+}
+
 void
 initlock(struct spinlock *lk, char *name)
 {
   lk->name = name;
   lk->locked = 0;
   lk->cpu = 0;
+  lk->owner = -1;
 }
 
 // Acquire the lock.
@@ -34,11 +73,17 @@ acquire(struct spinlock *lk)
   // the C compiler and the processor to not move loads or stores
   // past this point, to ensure that the critical section's memory
   // references happen strictly after the lock is acquired.
-  while (__atomic_exchange_n(&lk->locked, 1, __ATOMIC_ACQUIRE) != 0)
-    ;
+  int id = cpuid();
 
-  // Record info about lock acquisition for holding() and debugging.
+  while (__atomic_exchange_n(&lk->locked, 1, __ATOMIC_ACQUIRE) != 0) {
+    __atomic_store_n(&waiting_on[id], lk, __ATOMIC_RELEASE);
+    if (deadlock_cycle(id, lk))
+      panic("deadlock detected");
+  }
+
+  __atomic_store_n(&waiting_on[id], 0, __ATOMIC_RELEASE);
   lk->cpu = mycpu();
+  __atomic_store_n(&lk->owner, id, __ATOMIC_RELEASE);
 }
 
 // Release the lock.
@@ -49,6 +94,7 @@ release(struct spinlock *lk)
     panic("release");
 
   lk->cpu = 0;
+  __atomic_store_n(&lk->owner, -1, __ATOMIC_RELEASE);
 
   // Release the lock, equivalent to lk->locked = 0.
   //
