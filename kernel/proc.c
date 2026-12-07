@@ -139,6 +139,9 @@ found:
   p->priority = 50;
   p->tickets = 10;
   p->cpumask = (1 << NCPU) - 1;
+  p->mlfq_level = 0;
+  p->mlfq_ticks = 0;
+  p->mlfq_wait = 0;
   p->cputicks = 0;
   p->sleeps = 0;
   p->wakeups = 0;
@@ -302,6 +305,9 @@ kfork(void)
   np->priority = p->priority;
   np->tickets = p->tickets;
   np->cpumask = p->cpumask;
+  np->mlfq_level = p->mlfq_level;
+  np->mlfq_ticks = 0;
+  np->mlfq_wait = 0;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -495,6 +501,28 @@ scheduler(void)
           release(&p->lock);
         }
       }
+    } else if (schedpolicy == 2) {
+      // MLFQ: select the highest-priority runnable queue.
+      int bestlevel = 3;
+      for (i = 1; i <= NPROC; i++) {
+        idx = (last_index + i) % NPROC;
+        p = &proc[idx];
+        acquire(&p->lock);
+        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) && p->mlfq_level < bestlevel) {
+          bestlevel = p->mlfq_level;
+          chosen = p;
+        }
+        release(&p->lock);
+      }
+      if (chosen != 0) {
+        acquire(&chosen->lock);
+        if (chosen->state != RUNNABLE) {
+          release(&chosen->lock);
+          chosen = 0;
+        } else {
+          last_index = chosen - proc;
+        }
+      }
     } else {
       // Priority scheduling: lower number means higher priority.
       int bestpriority = 0x7fffffff;
@@ -527,6 +555,7 @@ scheduler(void)
 
     if (chosen != 0) {
       chosen->state = RUNNING;
+      chosen->mlfq_wait = 0;
       c->proc = chosen;
     }
     release(&sched_lock);

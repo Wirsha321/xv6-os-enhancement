@@ -111,6 +111,9 @@ struct proc {
   int priority;
   int tickets;
   int cpumask;
+  int mlfq_level;
+  int mlfq_ticks;
+  int mlfq_wait;
   uint64 cputicks;
   int sleeps;
   int wakeups;

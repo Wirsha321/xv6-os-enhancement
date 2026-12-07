@@ -143,7 +143,7 @@ sys_setschedpolicy(void)
 
   argint(0, &policy);
 
-  if(policy != 0 && policy != 1)
+  if(policy != 0 && policy != 1 && policy != 2)
     return -1;
 
   acquire(&sched_lock);

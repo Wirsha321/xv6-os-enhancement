@@ -158,6 +158,7 @@ UPROGS=\
         $U/_getprio\
         $U/_prio\
         $U/_schedtest\
+        $U/_mlfqtest\
         $U/_lotterytest\
         $U/_schedperf\
         $U/_procinfo\
