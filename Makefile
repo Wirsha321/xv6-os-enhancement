@@ -13,6 +13,7 @@ OBJS = \
   $K/main.o \
   $K/vm.o \
   $K/proc.o \
+  $K/shm.o \
   $K/swtch.o \
   $K/trampoline.o \
   $K/trap.o \
@@ -134,6 +135,9 @@ UPROGS=\
 	$U/_cat\
 	$U/_echo\
 	$U/_forktest\
+	$U/_cowtest\
+	$U/_cowmulti\
+        $U/_affinitytest\
 	$U/_grep\
 	$U/_init\
 	$U/_kill\
@@ -155,6 +159,8 @@ UPROGS=\
         $U/_getprio\
         $U/_prio\
         $U/_schedtest\
+        $U/_mlfqtest\
+        $U/_shmtest\
         $U/_lotterytest\
         $U/_schedperf\
         $U/_procinfo\

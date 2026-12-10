@@ -76,6 +76,13 @@ struct trapframe {
   /* 280 */ uint64 t6;
 };
 
+#define MAXSHM 4
+
+struct shm_mapping {
+  int id;
+  uint64 va;
+};
+
 struct pinfo {
   int pid;
   int ppid;
@@ -110,8 +117,14 @@ struct proc {
   char name[16];               // Process name (debugging)
   int priority;
   int tickets;
+  int cpumask;
+  int mlfq_level;
+  int mlfq_ticks;
+  int mlfq_wait;
   uint64 cputicks;
   int sleeps;
   int wakeups;
   int syscall_count;
+  int nshm;
+  struct shm_mapping shm[MAXSHM];
 };

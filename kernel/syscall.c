@@ -115,6 +115,11 @@ extern uint64 sys_getsleepstats(void);
 extern uint64 sys_getprocinfo(void);
 extern uint64 sys_getsyscallcount(void);
 extern uint64 sys_getmeminfo(void);
+extern uint64 sys_setaffinity(void);
+extern uint64 sys_getaffinity(void);
+extern uint64 sys_shmget(void);
+extern uint64 sys_shmat(void);
+extern uint64 sys_shmdt(void);
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -151,6 +156,11 @@ static uint64 (*syscalls[])(void) = {
   [SYS_getprocinfo] = sys_getprocinfo,
   [SYS_getsyscallcount] = sys_getsyscallcount,
   [SYS_getmeminfo] = sys_getmeminfo,
+  [SYS_setaffinity] = sys_setaffinity,
+  [SYS_getaffinity] = sys_getaffinity,
+  [SYS_shmget] = sys_shmget,
+  [SYS_shmat] = sys_shmat,
+  [SYS_shmdt] = sys_shmdt,
   // clang-format on
 };
 

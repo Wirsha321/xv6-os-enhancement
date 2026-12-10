@@ -138,6 +138,10 @@ found:
   p->state = USED;
   p->priority = 50;
   p->tickets = 10;
+  p->cpumask = (1 << NCPU) - 1;
+  p->mlfq_level = 0;
+  p->mlfq_ticks = 0;
+  p->mlfq_wait = 0;
   p->cputicks = 0;
   p->sleeps = 0;
   p->wakeups = 0;
@@ -176,6 +180,8 @@ freeproc(struct proc *p)
   if (p->trapframe)
     kfree((void *)p->trapframe);
   p->trapframe = 0;
+  if (p->nshm > 0)
+    shmcleanup(p);
   if (p->pagetable)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
@@ -298,8 +304,18 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+  // Inherit shared memory mappings from parent.
+  if (shmfork(p, np) < 0) {
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
   np->priority = p->priority;
   np->tickets = p->tickets;
+  np->cpumask = p->cpumask;
+  np->mlfq_level = p->mlfq_level;
+  np->mlfq_ticks = 0;
+  np->mlfq_wait = 0;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -457,6 +473,8 @@ scheduler(void)
   struct proc *p;
   struct proc *chosen;
   struct cpu *c = mycpu();
+  static int last_index = -1;
+  int i, idx;
 
   c->proc = 0;
   for (;;) {
@@ -471,7 +489,7 @@ scheduler(void)
       uint64 total = 0;
       for (p = proc; p < &proc[NPROC]; p++) {
         acquire(&p->lock);
-        if (p->state == RUNNABLE && p->tickets > 0)
+        if (p->state == RUNNABLE && p->tickets > 0 && (p->cpumask & (1 << cpuid())))
           total += p->tickets;
         release(&p->lock);
       }
@@ -481,7 +499,7 @@ scheduler(void)
         uint64 winner = random_next() % total;
         for (p = proc; p < &proc[NPROC]; p++) {
           acquire(&p->lock);
-          if (p->state == RUNNABLE && p->tickets > 0) {
+          if (p->state == RUNNABLE && p->tickets > 0 && (p->cpumask & (1 << cpuid()))) {
             if (winner < (uint64)p->tickets) {
               chosen = p;
               break;
@@ -491,12 +509,40 @@ scheduler(void)
           release(&p->lock);
         }
       }
+    } else if (schedpolicy == 2) {
+      // MLFQ: select the highest-priority runnable queue.
+      int bestlevel = 3;
+      for (i = 1; i <= NPROC; i++) {
+        idx = (last_index + i) % NPROC;
+        p = &proc[idx];
+        acquire(&p->lock);
+        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) && p->mlfq_level < bestlevel) {
+          bestlevel = p->mlfq_level;
+          chosen = p;
+        }
+        release(&p->lock);
+      }
+      if (chosen != 0) {
+        acquire(&chosen->lock);
+        if (chosen->state != RUNNABLE) {
+          release(&chosen->lock);
+          chosen = 0;
+        } else {
+          last_index = chosen - proc;
+        }
+      }
     } else {
       // Priority scheduling: lower number means higher priority.
       int bestpriority = 0x7fffffff;
-      for (p = proc; p < &proc[NPROC]; p++) {
+
+      // Scan from the process after the last selected one.
+      // Equal-priority processes get round-robin turns.
+      for (i = 1; i <= NPROC; i++) {
+        idx = (last_index + i) % NPROC;
+        p = &proc[idx];
+
         acquire(&p->lock);
-        if (p->state == RUNNABLE && p->priority < bestpriority) {
+        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) && p->priority < bestpriority) {
           bestpriority = p->priority;
           chosen = p;
         }
@@ -509,12 +555,15 @@ scheduler(void)
         if (chosen->state != RUNNABLE) {
           release(&chosen->lock);
           chosen = 0;
+        } else {
+          last_index = chosen - proc;
         }
       }
     }
 
     if (chosen != 0) {
       chosen->state = RUNNING;
+      chosen->mlfq_wait = 0;
       c->proc = chosen;
     }
     release(&sched_lock);

@@ -143,7 +143,7 @@ sys_setschedpolicy(void)
 
   argint(0, &policy);
 
-  if(policy != 0 && policy != 1)
+  if(policy != 0 && policy != 1 && policy != 2)
     return -1;
 
   acquire(&sched_lock);
@@ -298,4 +298,63 @@ sys_getsyscallcount(void)
 {
   struct proc *p = myproc();
   return p->syscall_count;
+}
+
+
+// Set the CPUs on which the current process may run.
+uint64
+sys_setaffinity(void)
+{
+  int mask;
+  argint(0, &mask);
+
+  int validmask = (1 << NCPU) - 1;
+  if (mask <= 0 || (mask & ~validmask))
+    return -1;
+
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  p->cpumask = mask;
+  release(&p->lock);
+  return 0;
+}
+
+// Return the current process CPU affinity mask.
+uint64
+sys_getaffinity(void)
+{
+  struct proc *p = myproc();
+  int mask;
+
+  acquire(&p->lock);
+  mask = p->cpumask;
+  release(&p->lock);
+  return mask;
+}
+
+// Create or get a shared memory segment.
+uint64
+sys_shmget(void)
+{
+  int key;
+  argint(0, &key);
+  return kshmget(key);
+}
+
+// Attach a shared memory segment.
+uint64
+sys_shmat(void)
+{
+  int id;
+  argint(0, &id);
+  return kshmat(id);
+}
+
+// Detach a shared memory segment.
+uint64
+sys_shmdt(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  return kshmdt(addr);
 }

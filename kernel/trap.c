@@ -5,6 +5,8 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+extern int schedpolicy;
+extern struct proc proc[NPROC];
 
 struct spinlock tickslock;
 uint ticks;
@@ -68,6 +70,9 @@ usertrap(void)
     syscall();
   } else if ((which_dev = devintr()) != 0) {
     // ok
+  } else if (r_scause() == 15 &&
+             cowfault(p->pagetable, r_stval()) == 0) {
+    // copy-on-write page fault handled
   } else if ((r_scause() == 15 || r_scause() == 13) &&
              vmfault(p->pagetable, p->sz, r_stval(),
                      (r_scause() == 13) ? 1 : 0) != 0) {
@@ -170,7 +175,34 @@ clockintr()
   if (p != 0) {
     acquire(&p->lock);
     p->cputicks++;
+      if (schedpolicy == 2) {
+        p->mlfq_ticks++;
+        if (p->mlfq_level == 0 && p->mlfq_ticks >= 4) {
+          p->mlfq_level = 1;
+          p->mlfq_ticks = 0;
+        } else if (p->mlfq_level == 1 && p->mlfq_ticks >= 8) {
+          p->mlfq_level = 2;
+          p->mlfq_ticks = 0;
+        } else if (p->mlfq_level == 2 && p->mlfq_ticks >= 16) {
+          p->mlfq_ticks = 0;
+        }
+      }
     release(&p->lock);
+  }
+  if (cpuid() == 0 && schedpolicy == 2) {
+    struct proc *q;
+    for (q = proc; q < &proc[NPROC]; q++) {
+      acquire(&q->lock);
+      if (q->state == RUNNABLE) {
+        q->mlfq_wait++;
+        if (q->mlfq_wait >= 100) {
+          if (q->mlfq_level > 0)
+            q->mlfq_level--;
+          q->mlfq_wait = 0;
+        }
+      }
+      release(&q->lock);
+    }
   }
   if (cpuid() == 0) {
     acquire(&tickslock);

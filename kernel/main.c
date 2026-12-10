@@ -3,6 +3,7 @@
 #include "memlayout.h"
 #include "riscv.h"
 #include "defs.h"
+int deadlock_selftest(void);
 
 volatile static int started = 0;
 
@@ -17,9 +18,13 @@ main()
     printk("xv6 kernel is booting\n");
     printk("\n");
     kinit();            // physical page allocator
+    shminit();          // initialize shared memory
     kvminit();          // create kernel page table
     kvminithart();      // turn on paging
     procinit();         // process table
+    if (!deadlock_selftest())
+      panic("deadlock self-test failed");
+    printk("deadlock self-test passed\n");
     trapinit();         // trap vectors
     trapinithart();     // install kernel trap vector
     plicinit();         // set up interrupt controller
