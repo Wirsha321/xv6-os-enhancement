@@ -331,3 +331,30 @@ sys_getaffinity(void)
   release(&p->lock);
   return mask;
 }
+
+// Create or get a shared memory segment.
+uint64
+sys_shmget(void)
+{
+  int key;
+  argint(0, &key);
+  return kshmget(key);
+}
+
+// Attach a shared memory segment.
+uint64
+sys_shmat(void)
+{
+  int id;
+  argint(0, &id);
+  return kshmat(id);
+}
+
+// Detach a shared memory segment.
+uint64
+sys_shmdt(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  return kshmdt(addr);
+}

@@ -13,6 +13,7 @@ OBJS = \
   $K/main.o \
   $K/vm.o \
   $K/proc.o \
+  $K/shm.o \
   $K/swtch.o \
   $K/trampoline.o \
   $K/trap.o \
@@ -159,6 +160,7 @@ UPROGS=\
         $U/_prio\
         $U/_schedtest\
         $U/_mlfqtest\
+        $U/_shmtest\
         $U/_lotterytest\
         $U/_schedperf\
         $U/_procinfo\

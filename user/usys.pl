@@ -56,3 +56,6 @@ entry("sync");
 entry("getproctree");
 entry("setaffinity");
 entry("getaffinity");
+entry("shmget");
+entry("shmat");
+entry("shmdt");

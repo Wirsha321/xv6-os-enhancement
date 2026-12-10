@@ -36,3 +36,6 @@
 #define SYS_getproctree 32
 #define SYS_setaffinity 33
 #define SYS_getaffinity 34
+#define SYS_shmget 35
+#define SYS_shmat  36
+#define SYS_shmdt  37

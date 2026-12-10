@@ -18,6 +18,7 @@ main()
     printk("xv6 kernel is booting\n");
     printk("\n");
     kinit();            // physical page allocator
+    shminit();          // initialize shared memory
     kvminit();          // create kernel page table
     kvminithart();      // turn on paging
     procinit();         // process table

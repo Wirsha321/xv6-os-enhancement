@@ -180,6 +180,8 @@ freeproc(struct proc *p)
   if (p->trapframe)
     kfree((void *)p->trapframe);
   p->trapframe = 0;
+  if (p->nshm > 0)
+    shmcleanup(p);
   if (p->pagetable)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
@@ -302,6 +304,12 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+  // Inherit shared memory mappings from parent.
+  if (shmfork(p, np) < 0) {
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
   np->priority = p->priority;
   np->tickets = p->tickets;
   np->cpumask = p->cpumask;
