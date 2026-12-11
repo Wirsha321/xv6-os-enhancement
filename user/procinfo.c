@@ -7,7 +7,7 @@ main(void)
 {
   struct procinfo info;
 
-  if(getprocinfo(&info) < 0) {
+  if (getprocinfo(&info) < 0) {
     printf("Process info failed\n");
     exit(1);
   }

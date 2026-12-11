@@ -7,21 +7,22 @@ main(void)
 {
   struct pinfo infos[NPROC];
   int count, i, s;
-  char *states[] = {"unused", "used", "sleeping", "runnable", "running", "zombie"};
+  char *states[] = {"unused",   "used",    "sleeping",
+                    "runnable", "running", "zombie"};
 
   count = getproctree(infos, NPROC);
-  if(count < 0) {
+  if (count < 0) {
     printf("Process tree failed\n");
     exit(1);
   }
 
   printf("\nPID   PPID  STATE      NAME\n");
-  for(i = 0; i < count; i++) {
+  for (i = 0; i < count; i++) {
     s = infos[i].state;
-    if(s < 0 || s > 5)
+    if (s < 0 || s > 5)
       s = 0;
-    printf("%d     %d     %s    %s\n",
-           infos[i].pid, infos[i].ppid, states[s], infos[i].name);
+    printf("%d     %d     %s    %s\n", infos[i].pid, infos[i].ppid, states[s],
+           infos[i].name);
   }
   exit(0);
 }

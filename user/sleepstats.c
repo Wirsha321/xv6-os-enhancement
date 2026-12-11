@@ -6,9 +6,10 @@ int
 main(void)
 {
   struct sleepstats info;
-  for(int i = 0; i < 1000000; i++) { }
+  for (int i = 0; i < 1000000; i++) {
+  }
 
-  if(getsleepstats(&info) < 0) {
+  if (getsleepstats(&info) < 0) {
     printf("Sleep statistics failed\n");
     exit(1);
   }

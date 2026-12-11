@@ -110,8 +110,7 @@ kshmat(int id)
 
   krefinc(shm_table.seg[id].pa);
 
-  if (mappages(p->pagetable, va, PGSIZE,
-               shm_table.seg[id].pa,
+  if (mappages(p->pagetable, va, PGSIZE, shm_table.seg[id].pa,
                PTE_U | PTE_R | PTE_W | PTE_SHM) != 0) {
     kfree((void *)shm_table.seg[id].pa);
     release(&shm_table.lock);
@@ -157,11 +156,9 @@ kshmdt(uint64 addr)
   if (id >= 0 && id < NSHM && shm_table.seg[id].used) {
     shm_table.seg[id].nattch--;
 
-    if (shm_table.seg[id].nattch == 0 &&
-        shm_table.seg[id].ever_attached) {
+    if (shm_table.seg[id].nattch == 0 && shm_table.seg[id].ever_attached) {
       kfree((void *)shm_table.seg[id].pa);
-      memset(&shm_table.seg[id], 0,
-             sizeof(shm_table.seg[id]));
+      memset(&shm_table.seg[id], 0, sizeof(shm_table.seg[id]));
     }
   }
 
@@ -191,11 +188,9 @@ shmcleanup(struct proc *p)
     if (id >= 0 && id < NSHM && shm_table.seg[id].used) {
       shm_table.seg[id].nattch--;
 
-      if (shm_table.seg[id].nattch == 0 &&
-          shm_table.seg[id].ever_attached) {
+      if (shm_table.seg[id].nattch == 0 && shm_table.seg[id].ever_attached) {
         kfree((void *)shm_table.seg[id].pa);
-        memset(&shm_table.seg[id], 0,
-               sizeof(shm_table.seg[id]));
+        memset(&shm_table.seg[id], 0, sizeof(shm_table.seg[id]));
       }
     }
 

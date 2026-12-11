@@ -17,11 +17,11 @@ main()
     printk("\n");
     printk("xv6 kernel is booting\n");
     printk("\n");
-    kinit();            // physical page allocator
-    shminit();          // initialize shared memory
-    kvminit();          // create kernel page table
-    kvminithart();      // turn on paging
-    procinit();         // process table
+    kinit();       // physical page allocator
+    shminit();     // initialize shared memory
+    kvminit();     // create kernel page table
+    kvminithart(); // turn on paging
+    procinit();    // process table
     if (!deadlock_selftest())
       panic("deadlock self-test failed");
     printk("deadlock self-test passed\n");

@@ -15,7 +15,7 @@ main(void)
   printf("System call count before: %d\n", before);
   printf("System call count after: %d\n", after);
 
-  if(after - before == 3)
+  if (after - before == 3)
     printf("System call counter test PASSED\n");
   else
     printf("System call counter test FAILED\n");

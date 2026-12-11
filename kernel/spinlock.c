@@ -8,7 +8,7 @@
 #include "proc.h"
 #include "defs.h"
 
-static struct spinlock * volatile waiting_on[NCPU];
+static struct spinlock *volatile waiting_on[NCPU];
 
 static int
 deadlock_cycle(int id, struct spinlock *lk)
