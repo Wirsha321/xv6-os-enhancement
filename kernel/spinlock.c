@@ -9,9 +9,20 @@
 #include "defs.h"
 
 static struct spinlock *volatile waiting_on[NCPU];
+static int graph_lock;
 
-static int
-deadlock_cycle(int id, struct spinlock *lk)
+static void graph_acquire(void)
+{
+  while (__atomic_exchange_n(&graph_lock, 1, __ATOMIC_ACQUIRE) != 0)
+    ;
+}
+
+static void graph_release(void)
+{
+  __atomic_store_n(&graph_lock, 0, __ATOMIC_RELEASE);
+}
+
+static int deadlock_cycle(int id, struct spinlock *lk)
 {
   int owner = __atomic_load_n(&lk->owner, __ATOMIC_ACQUIRE);
 
@@ -29,8 +40,7 @@ deadlock_cycle(int id, struct spinlock *lk)
   return 0;
 }
 
-int
-deadlock_selftest(void)
+int deadlock_selftest(void)
 {
   struct spinlock a, b;
   a.owner = 1;
@@ -46,8 +56,7 @@ deadlock_selftest(void)
   return result;
 }
 
-void
-initlock(struct spinlock *lk, char *name)
+void initlock(struct spinlock *lk, char *name)
 {
   lk->name = name;
   lk->locked = 0;
@@ -57,8 +66,7 @@ initlock(struct spinlock *lk, char *name)
 
 // Acquire the lock.
 // Loops (spins) until the lock is acquired.
-void
-acquire(struct spinlock *lk)
+void acquire(struct spinlock *lk)
 {
   push_off(); // disable interrupts to avoid deadlock.
   if (holding(lk))
@@ -75,24 +83,33 @@ acquire(struct spinlock *lk)
   // references happen strictly after the lock is acquired.
   int id = cpuid();
 
-  while (__atomic_exchange_n(&lk->locked, 1, __ATOMIC_ACQUIRE) != 0) {
+  for (;;) {
+    graph_acquire();
+
+    if (__atomic_exchange_n(&lk->locked, 1, __ATOMIC_ACQUIRE) == 0) {
+      __atomic_store_n(&waiting_on[id], 0, __ATOMIC_RELEASE);
+      lk->cpu = mycpu();
+      __atomic_store_n(&lk->owner, id, __ATOMIC_RELEASE);
+      graph_release();
+      break;
+    }
+
     __atomic_store_n(&waiting_on[id], lk, __ATOMIC_RELEASE);
-    if (deadlock_cycle(id, lk))
+    int cycle = deadlock_cycle(id, lk);
+    graph_release();
+
+    if (cycle)
       panic("deadlock detected");
   }
-
-  __atomic_store_n(&waiting_on[id], 0, __ATOMIC_RELEASE);
-  lk->cpu = mycpu();
-  __atomic_store_n(&lk->owner, id, __ATOMIC_RELEASE);
 }
 
 // Release the lock.
-void
-release(struct spinlock *lk)
+void release(struct spinlock *lk)
 {
   if (!holding(lk))
     panic("release");
 
+  graph_acquire();
   lk->cpu = 0;
   __atomic_store_n(&lk->owner, -1, __ATOMIC_RELEASE);
 
@@ -117,14 +134,14 @@ release(struct spinlock *lk)
   // On RISC-V, this generates a fence instruction before the store:
   //   fence rw,w
   __atomic_store_n(&lk->locked, 0, __ATOMIC_RELEASE);
+  graph_release();
 
   pop_off();
 }
 
 // Check whether this cpu is holding the lock.
 // Interrupts must be off.
-int
-holding(struct spinlock *lk)
+int holding(struct spinlock *lk)
 {
   int r;
   r = (lk->locked && lk->cpu == mycpu());
@@ -135,8 +152,7 @@ holding(struct spinlock *lk)
 // it takes two pop_off()s to undo two push_off()s.  Also, if interrupts
 // are initially off, then push_off, pop_off leaves them off.
 
-void
-push_off(void)
+void push_off(void)
 {
   // disable interrupts to prevent an involuntary context
   // switch while using mycpu().
@@ -148,8 +164,7 @@ push_off(void)
   mycpu()->noff += 1;
 }
 
-void
-pop_off(void)
+void pop_off(void)
 {
   struct cpu *c = mycpu();
   if (intr_get())
