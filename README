@@ -8,11 +8,11 @@ An enhanced xv6-RISC-V teaching operating system with additional scheduling, pro
 ## Implemented Features
 1. Priority Scheduling
 2. Lottery Scheduling
-3. CPU Tick Tracking
-4. Process Information
-5. Memory Statistics
-6. System Call Counter
-7. Sleep/Wakeup Statistics
+3. Copy-on-Write Fork
+4. CPU Affinity
+5. Deadlock Detection
+6. MLFQ Scheduling
+7. Shared Memory
 8. Process Tree
 9. Disk Sync
 10. Advanced Sleep/Wakeup
