@@ -176,3 +176,20 @@ https://github.com/mit-pdos/xv6-riscv
 ## License
 
 This project builds upon MIT xv6-RISC-V. Refer to the original xv6 repository for its license and attribution information.
+
+## Additional Kernel Modules
+
+### 11. Copy-on-Write (COW) Fork
+Memory-efficient process creation using shared pages.
+
+### 12. CPU Affinity
+Allows processes to run on selected CPUs.
+
+### 13. Deadlock Detection
+Detects circular waiting conditions between processes and locks.
+
+### 14. Multilevel Feedback Queue (MLFQ) Scheduling
+Priority-based scheduling using multiple queues.
+
+### 15. Shared Memory
+Allows processes to share memory regions.
