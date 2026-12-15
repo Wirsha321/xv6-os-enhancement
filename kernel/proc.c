@@ -489,7 +489,8 @@ scheduler(void)
       uint64 total = 0;
       for (p = proc; p < &proc[NPROC]; p++) {
         acquire(&p->lock);
-        if (p->state == RUNNABLE && p->tickets > 0 && (p->cpumask & (1 << cpuid())))
+        if (p->state == RUNNABLE && p->tickets > 0 &&
+            (p->cpumask & (1 << cpuid())))
           total += p->tickets;
         release(&p->lock);
       }
@@ -499,7 +500,8 @@ scheduler(void)
         uint64 winner = random_next() % total;
         for (p = proc; p < &proc[NPROC]; p++) {
           acquire(&p->lock);
-          if (p->state == RUNNABLE && p->tickets > 0 && (p->cpumask & (1 << cpuid()))) {
+          if (p->state == RUNNABLE && p->tickets > 0 &&
+              (p->cpumask & (1 << cpuid()))) {
             if (winner < (uint64)p->tickets) {
               chosen = p;
               break;
@@ -516,7 +518,8 @@ scheduler(void)
         idx = (last_index + i) % NPROC;
         p = &proc[idx];
         acquire(&p->lock);
-        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) && p->mlfq_level < bestlevel) {
+        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) &&
+            p->mlfq_level < bestlevel) {
           bestlevel = p->mlfq_level;
           chosen = p;
         }
@@ -542,7 +545,8 @@ scheduler(void)
         p = &proc[idx];
 
         acquire(&p->lock);
-        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) && p->priority < bestpriority) {
+        if (p->state == RUNNABLE && (p->cpumask & (1 << cpuid())) &&
+            p->priority < bestpriority) {
           bestpriority = p->priority;
           chosen = p;
         }
@@ -820,9 +824,9 @@ getproctree(struct pinfo *infos, int max)
   int count = 0;
 
   acquire(&wait_lock);
-  for(p = proc; p < &proc[NPROC] && count < max; p++) {
+  for (p = proc; p < &proc[NPROC] && count < max; p++) {
     acquire(&p->lock);
-    if(p->state == UNUSED) {
+    if (p->state == UNUSED) {
       release(&p->lock);
       continue;
     }
@@ -833,7 +837,7 @@ getproctree(struct pinfo *infos, int max)
     release(&p->lock);
 
     infos[count].ppid = 0;
-    if(parent != 0) {
+    if (parent != 0) {
       acquire(&parent->lock);
       infos[count].ppid = parent->pid;
       release(&parent->lock);

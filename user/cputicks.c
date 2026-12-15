@@ -6,7 +6,7 @@ int
 main(void)
 {
   volatile int i;
-  for(i = 0; i < 500000000; i++)
+  for (i = 0; i < 500000000; i++)
     ;
   printf("CPU ticks used = %d\n", getcputicks());
   exit(0);

@@ -121,14 +121,14 @@ sys_getproctree(void)
 
   argaddr(0, &addr);
   argint(1, &max);
-  if(max <= 0)
+  if (max <= 0)
     return -1;
-  if(max > NPROC)
+  if (max > NPROC)
     max = NPROC;
 
   count = getproctree(infos, max);
-  if(copyout(p->pagetable, p->sz, addr,
-             (char *)infos, count * sizeof(struct pinfo)) < 0)
+  if (copyout(p->pagetable, p->sz, addr, (char *)infos,
+              count * sizeof(struct pinfo)) < 0)
     return -1;
   return count;
 }
@@ -143,7 +143,7 @@ sys_setschedpolicy(void)
 
   argint(0, &policy);
 
-  if(policy != 0 && policy != 1 && policy != 2)
+  if (policy != 0 && policy != 1 && policy != 2)
     return -1;
 
   acquire(&sched_lock);
@@ -159,7 +159,7 @@ sys_setpriority(void)
   int priority;
   argint(0, &priority);
 
-  if(priority < 0 || priority > 100)
+  if (priority < 0 || priority > 100)
     return -1;
 
   struct proc *p = myproc();
@@ -189,7 +189,7 @@ sys_settickets(void)
   int tickets;
   argint(0, &tickets);
 
-  if(tickets <= 0)
+  if (tickets <= 0)
     return -1;
 
   struct proc *p = myproc();
@@ -213,7 +213,6 @@ sys_getcputicks(void)
   return count;
 }
 
-
 // Return sleep and wakeup statistics for the current process.
 uint64
 sys_getsleepstats(void)
@@ -232,13 +231,11 @@ sys_getsleepstats(void)
   stats.wakeups = p->wakeups;
   release(&p->lock);
 
-  if(copyout(p->pagetable, p->sz, addr,
-             (char *)&stats, sizeof(stats)) < 0)
+  if (copyout(p->pagetable, p->sz, addr, (char *)&stats, sizeof(stats)) < 0)
     return -1;
 
   return 0;
 }
-
 
 // Return memory statistics for the current process.
 uint64
@@ -259,13 +256,11 @@ sys_getmeminfo(void)
 
   info.free_mem = freemem();
 
-  if(copyout(p->pagetable, p->sz, addr,
-             (char *)&info, sizeof(info)) < 0)
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
     return -1;
 
   return 0;
 }
-
 
 // Return process information for the current process.
 uint64
@@ -285,8 +280,7 @@ sys_getprocinfo(void)
   info.priority = p->priority;
   release(&p->lock);
 
-  if(copyout(p->pagetable, p->sz, addr,
-             (char *)&info, sizeof(info)) < 0)
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
     return -1;
 
   return 0;
@@ -299,7 +293,6 @@ sys_getsyscallcount(void)
   struct proc *p = myproc();
   return p->syscall_count;
 }
-
 
 // Set the CPUs on which the current process may run.
 uint64

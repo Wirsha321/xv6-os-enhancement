@@ -2,7 +2,6 @@
 
 struct stat;
 
-
 struct sleepstats {
   int sleeps;
   int wakeups;
@@ -19,7 +18,6 @@ struct pinfo {
   int state;
   char name[16];
 };
-
 
 struct procinfo {
   int pid;

@@ -10,16 +10,16 @@ main(void)
   char c = 'A';
   struct sleepstats info;
 
-  for(i = 0; i < 3; i++) {
-    if(pipe(fd) < 0 || pipe(ready) < 0)
+  for (i = 0; i < 3; i++) {
+    if (pipe(fd) < 0 || pipe(ready) < 0)
       exit(1);
 
     pid = fork();
 
-    if(pid < 0)
+    if (pid < 0)
       exit(1);
 
-    if(pid == 0) {
+    if (pid == 0) {
       close(fd[1]);
       close(ready[0]);
 
@@ -28,9 +28,9 @@ main(void)
 
       read(fd[0], &c, 1);
 
-      if(getsleepstats(&info) == 0)
-        printf("Child %d: sleeps=%d wakeups=%d\n",
-               getpid(), info.sleeps, info.wakeups);
+      if (getsleepstats(&info) == 0)
+        printf("Child %d: sleeps=%d wakeups=%d\n", getpid(), info.sleeps,
+               info.wakeups);
 
       close(fd[0]);
       exit(0);
@@ -42,7 +42,7 @@ main(void)
     read(ready[0], &c, 1);
     close(ready[0]);
 
-    for(volatile int j = 0; j < 10000000; j++)
+    for (volatile int j = 0; j < 10000000; j++)
       ;
 
     write(fd[1], &c, 1);

@@ -10,18 +10,18 @@ main(void)
   struct sleepstats info;
 
   pid = fork();
-  if(pid < 0) {
+  if (pid < 0) {
     printf("Fork failed\n");
     exit(1);
   }
 
-  if(pid == 0) {
+  if (pid == 0) {
     exit(0);
   }
 
   wait(&status);
 
-  if(getsleepstats(&info) < 0) {
+  if (getsleepstats(&info) < 0) {
     printf("Statistics failed\n");
     exit(1);
   }

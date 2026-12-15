@@ -10,20 +10,22 @@ main(void)
 
   pipe(p);
 
-  if(fork() == 0) {
+  if (fork() == 0) {
     close(p[1]);
     setpriority(10);
     read(p[0], &c, 1);
-    for(volatile int i = 0; i < 10000000; i++);
+    for (volatile int i = 0; i < 10000000; i++)
+      ;
     printf("HIGH priority 10 finished\n");
     exit(0);
   }
 
-  if(fork() == 0) {
+  if (fork() == 0) {
     close(p[1]);
     setpriority(80);
     read(p[0], &c, 1);
-    for(volatile int i = 0; i < 10000000; i++);
+    for (volatile int i = 0; i < 10000000; i++)
+      ;
     printf("LOW priority 80 finished\n");
     exit(0);
   }

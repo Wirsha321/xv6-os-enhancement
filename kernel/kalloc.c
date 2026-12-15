@@ -127,7 +127,6 @@ kalloc(void)
   return (void *)r;
 }
 
-
 // Return the amount of free physical memory in bytes.
 uint64
 freemem(void)
@@ -136,7 +135,7 @@ freemem(void)
   uint64 pages = 0;
 
   acquire(&kmem.lock);
-  for(r = kmem.freelist; r != 0; r = r->next)
+  for (r = kmem.freelist; r != 0; r = r->next)
     pages++;
   release(&kmem.lock);
 

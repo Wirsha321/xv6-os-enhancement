@@ -14,7 +14,7 @@ main(void)
 
   pid = fork();
 
-  if(pid == 0) {
+  if (pid == 0) {
     close(ready[0]);
     close(block[1]);
     write(ready[1], &c, 1);
@@ -30,7 +30,7 @@ main(void)
 
   read(ready[0], &c, 1);
 
-  for(i = 0; i < 1000000; i++)
+  for (i = 0; i < 1000000; i++)
     ;
 
   kill(pid);
